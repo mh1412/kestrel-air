@@ -188,11 +188,11 @@ static void send_info(void) {
     char strips[24] = "";
     if (strips_max > 1) snprintf(strips, sizeof(strips), "strips=%d/%d\n", strips_now, strips_max);
     const int n = len + snprintf(out + len, sizeof(out) - (size_t)len,
-                                 "readout=%u\nexposure=%u\n%s%s%s%s%s%srun=%08x\npwr400=1\n",
+                                 "readout=%u\nexposure=%u\n%s%s%s%s%s%srun=%08x\npwr400=1\nspectators=%d\n",
                                  camera_readout_us(), (unsigned)isp.exp_time_us,
                                  camera_has_864p144() ? "864p144=1\n" : "",
                                  image_max_exposure_live() ? "maxexp=1\n" : "",
-                                 cam ? "cam_ctrl=" : "", cam ? cam : "", cam ? "\n" : "", strips, run);
+                                 cam ? "cam_ctrl=" : "", cam ? cam : "", cam ? "\n" : "", strips, run, cfg_get("allow_spectators", 0) == 1);
     ground_send((const uint8_t *)out, n < (int)sizeof(out) ? n : (int)sizeof(out) - 1);
 }
 
