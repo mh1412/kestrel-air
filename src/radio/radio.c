@@ -296,9 +296,20 @@ static void *event_thread(void *arg) {
 // 100 ms ticks - as here.
 static void *timer_thread(void *arg) {
     (void)arg;
+    uint64_t rate_poll_at = 0;
     for (;;) {
         usleep(100000);
         uint64_t t = mono_ms();
+        // Frame timing changes the link capacity without changing MCS or
+        // bandwidth, so the event handlers alone can leave it stale.
+        if (r_connected && t - rate_poll_at >= 1000) {
+            int m, thr;
+            rate_poll_at = t;
+            if (get_mcs(&m, &thr) == 0) {
+                r_mcs = m;
+                throughput = thr;
+            }
+        }
         if (disconnect_at && t >= disconnect_at) {
             disconnect_at = 0;
             r_is_hop = 0;
